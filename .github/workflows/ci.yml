@@ -18,7 +18,7 @@ concurrency:
 # O Dependabot não atualiza estes valores: troque versão e hash juntos, à mão.
 env:
   CHERRI_VERSION: v3.0.0
-  CHERRI_SHA256: 579af146b249740217b82dfcb27f6ed0248ec5ac768f123b922dca01e7cf665e
+  CHERRI_SHA256: 0e10acf906046171ac91fa49888121f72f5b46364c804191899188498a708055
   ACTIONLINT_VERSION: 1.7.12
   ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
   GITLEAKS_VERSION: 8.30.1
@@ -67,10 +67,10 @@ jobs:
           persist-credentials: false
       - name: Instalar cherri
         run: |
-          f="cherri_linux-x86_64.zip"
+          f="cherri_linux-x86_64.tgz"
           curl -fsSLo "$f" "https://github.com/electrikmilk/cherri/releases/download/${CHERRI_VERSION}/$f"
           echo "${CHERRI_SHA256}  $f" | sha256sum -c -
-          unzip -q "$f" cherri
+          tar -xzf "$f" cherri
           chmod +x cherri
       # Sem assinatura no CI: no Linux o cherri só assina enviando o atalho a um serviço externo.
       - name: Compilar (sem assinar)
