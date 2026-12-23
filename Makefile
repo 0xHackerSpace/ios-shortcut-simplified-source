@@ -12,7 +12,9 @@ build: $(OUTPUTS)
 
 build/%.shortcut: shortcuts/%.cherri
 	@mkdir -p build
-	$(CHERRI) $< --skip-sign --derive-uuids --output=$@
+	$(CHERRI) $< --skip-sign --derive-uuids
+	@# Com --skip-sign o cherri v3.0.0 ignora --output e grava <pasta do fonte>/<#define name>_unsigned.shortcut.
+	n="$$(sed -n 's/^#define name[[:space:]]*//p' $< | head -1)"; mv "$(<D)/$${n:-$*}_unsigned.shortcut" $@
 
 ## lint: workflows do GitHub Actions e busca de segredos
 lint:
