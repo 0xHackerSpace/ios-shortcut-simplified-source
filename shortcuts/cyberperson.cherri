@@ -9,6 +9,8 @@
 #define color yellow
 #define glyph smileyFace
 
+#include 'actions/web'
+
 #question gatewayUrl "URL HTTPS do gateway CyberPerson (ex.: https://gateway.exemplo/v1/perguntar)" ""
 #question gatewayToken "Token do gateway. Depois de preenchido, não compartilhe este atalho." ""
 
