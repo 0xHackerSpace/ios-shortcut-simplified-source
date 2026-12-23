@@ -1,0 +1,11 @@
+# Saída do cherri (gerada no build; nunca versionar atalhos compilados ou assinados)
+build/
+*.shortcut
+*.plist
+
+# Segredos locais
+.env
+.env.*
+
+# Config local do Claude Code (por máquina)
+.claude/settings.local.json

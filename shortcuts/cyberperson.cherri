@@ -1,0 +1,34 @@
+/*
+  CyberPerson: pergunta ao agente pelo gateway HTTPS e mostra a resposta.
+  Contrato: docs/contrato-api.md. Não destrutivo: não lê nem altera dados do iPhone.
+  URL e token vêm das perguntas de importação; nunca escreva valores reais aqui.
+  Estado: NÃO COMPILADO nem testado no aparelho.
+*/
+
+#define name CyberPerson
+#define color yellow
+#define glyph smileyFace
+
+#question gatewayUrl "URL HTTPS do gateway CyberPerson (ex.: https://gateway.exemplo/v1/perguntar)" ""
+#question gatewayToken "Token do gateway. Depois de preenchido, não compartilhe este atalho." ""
+
+@url = "{gatewayUrl}"
+if @url beginsWith "https://" {} else {
+    alert("Configure uma URL HTTPS do gateway (edite o atalho e reimporte).", "CyberPerson")
+    stop()
+}
+
+const pergunta = prompt("O que você quer perguntar ao CyberPerson?")
+
+const resposta = jsonRequest("{@url}", "POST", {"pergunta": "{pergunta}", "origem": "ios-shortcut", "versao": "1"}, {"Authorization": "Bearer {gatewayToken}"})
+
+const dados = getDictionary(resposta)
+const texto = getValue(dados, "resposta")
+if !texto {
+    const mensagem = getValue(dados, "mensagem")
+    alert("Sem resposta válida do gateway. {mensagem}", "CyberPerson")
+    stop()
+}
+
+// Pela Siri, o resultado mostrado também é falado.
+show("{texto}")
