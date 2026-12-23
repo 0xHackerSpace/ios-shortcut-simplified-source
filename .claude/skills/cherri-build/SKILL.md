@@ -26,10 +26,9 @@ make check                              # actionlint + gitleaks + build, igual a
 
 ## Assinar e instalar (passos do mantenedor)
 
-O iPhone só importa atalho assinado. A assinatura é decisão pendente: veja `docs/seguranca-entrega.md` §2.2, e a recomendação é o Mac local. No Mac:
+O iPhone só importa atalho assinado. A assinatura é decisão pendente: veja `docs/seguranca-entrega.md` §2.2, e a recomendação é o Mac local. Os passos exatos (baixar o artefato, conferir o `SHA256SUMS`, `shortcuts sign -i ... -o ... -m people-who-know-me`, instalar) estão no `README.md`, seção "Baixar, assinar e instalar".
 
-```bash
-cherri shortcuts/<nome>.cherri   # assina com 'shortcuts sign' do macOS
-```
+- Não indique `cherri <arquivo>.cherri` sem `--skip-sign` para assinar no Mac: se o `shortcuts sign` falhar, o cherri cai para um serviço remoto.
+- `make build` grava em `build/<fonte>.shortcut`: com `--skip-sign` o cherri v3.0.0 ignora `--output` e o Makefile move o arquivo.
 
-Depois transfira o arquivo por AirDrop ou Arquivos, toque em **Adicionar Atalho** e responda URL e token. Isso fica como `precisa-humano` para o squad.
+Assinar e instalar fica como `precisa-humano` para o squad (issue de decisão de assinatura).
