@@ -3,8 +3,10 @@ name: ci
 on:
   push:
     branches: [main]
+    # Tag `v*` também roda o job `assinar` (runner macOS, minuto caro).
+    tags: ['v*']
   pull_request:
-  # Manual: roda tudo e mais o job `assinar` (runner macOS, minuto caro).
+  # Manual: roda tudo e mais o job `assinar`, que só passa com ref de tag `v*` (environment `assinatura`).
   workflow_dispatch:
 
 permissions:
@@ -85,11 +87,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Assina com `shortcuts sign` no macOS, só sob demanda (workflow_dispatch).
+  # Assina com `shortcuts sign` no macOS, só em push de tag `v*` ou workflow_dispatch.
+  # O environment `assinatura` só aceita ref de tag `v*`: disparo manual sobre branch falha.
   # Chama `shortcuts sign` direto: o cherri sem --skip-sign cairia para um serviço remoto se falhar.
   assinar:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     needs: build
+    environment: assinatura
     runs-on: macos-latest
     timeout-minutes: 5
     steps:

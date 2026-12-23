@@ -60,7 +60,7 @@ shortcuts sign -i cyberperson.shortcut -o CyberPerson.shortcut -m people-who-kno
 - Não use `cherri shortcuts/cyberperson.cherri` sem `--skip-sign` para assinar: se o `shortcuts sign` falhar, o cherri **cai para um serviço remoto** e envia o atalho a terceiros.
 - Se o `shortcuts sign` falhar no Mac, pare e registre o erro na issue #3.
 
-**Opção B, runner macOS no CI (não verificada).** Rode o workflow `ci` à mão (`gh workflow run ci.yml --ref main`, ou **Actions > ci > Run workflow**). O job `assinar` roda `shortcuts sign --mode anyone` e publica o artefato `shortcuts-signed` (7 dias), com o próprio `SHA256SUMS`. Ainda não se sabe se a assinatura funciona sem Apple ID no runner; veja `docs/seguranca-entrega.md` §2.2.
+**Opção B, runner macOS no CI (não verificada).** O job `assinar` roda em push de tag `v*`, ou à mão sobre uma tag (`gh workflow run ci.yml --ref v1.2.3`, ou **Actions > ci > Run workflow** escolhendo a tag). Disparo sobre branch, como `--ref main`, é barrado pelo environment `assinatura`, que só aceita tags `v*`. O job `assinar` roda `shortcuts sign --mode anyone` e publica o artefato `shortcuts-signed` (7 dias), com o próprio `SHA256SUMS`. Ainda não se sabe se a assinatura funciona sem Apple ID no runner; veja `docs/seguranca-entrega.md` §2.2.
 
 **Opção C, HubSign (RoutineHub), só se o mantenedor escolher.** Funciona no Linux, mas envia o atalho inteiro a um terceiro e exige uma chave de API do RoutineHub:
 

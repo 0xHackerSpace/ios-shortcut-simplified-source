@@ -51,9 +51,10 @@ Segundo a Apple ([guia do `shortcuts`](https://support.apple.com/guide/shortcuts
 
 **Opção B implementada** (job `assinar` em `.github/workflows/ci.yml`):
 
-- Gatilho só `workflow_dispatch` (manual), para gastar minuto de macOS só quando alguém pede. Em PR e push o job é pulado.
+- Gatilhos: push de tag `v*` e `workflow_dispatch` (manual), para gastar minuto de macOS só em release ou quando alguém pede. Em PR e push comum o job é pulado.
+- Roda no `environment` `assinatura`, com política de deploy só para tags `v*`. Disparo manual só passa com ref de tag (`gh workflow run ci.yml --ref v1.2.3`); sobre branch (`--ref main`) o job é rejeitado. Revisor obrigatório não foi configurado: o plano da org não oferece em repo privado.
 - Usa o artefato `shortcuts-unsigned` do mesmo run, confere o `SHA256SUMS`, roda `shortcuts sign --mode anyone` direto (nunca o cherri sem `--skip-sign`) e confere que a saída começa com `AEA1` (Apple Encrypted Archive).
-- Publica `shortcuts-signed` com `SHA256SUMS` novo, por 7 dias. Sem segredo, sem `environment`, `permissions: contents: read`.
+- Publica `shortcuts-signed` com `SHA256SUMS` novo, por 7 dias. Sem segredo, `permissions: contents: read`.
 - `--mode anyone` porque o runner não tem Apple ID nem contatos para `people-who-know-me`.
 - **[não verificado]** se `shortcuts sign` funciona no runner sem Apple ID/iCloud logado. Se falhar, o job falha e nada é enviado a outro serviço.
 - Custo: o runner macOS padrão custa US$ 0,062/min contra US$ 0,006/min do Linux 2-core ([preços](https://docs.github.com/en/billing/reference/actions-runner-pricing)), e o GitHub arredonda cada job para o minuto de cima. O job tem `timeout-minutes: 5`.
@@ -79,8 +80,8 @@ Recomendação: **A** no MVP; **B** se o primeiro run manual assinar. Em qualque
 
 - `permissions: contents: read` no topo. Nenhum job escreve no repositório.
 - `persist-credentials: false` no checkout.
-- Gatilhos `pull_request` (nunca `pull_request_target`, assim PRs de fork não recebem segredos), push na `main` e `workflow_dispatch` (manual, o único que roda o job `assinar`).
-- Nenhum segredo no CI hoje. Se a assinatura entrar no CI, use um `environment` protegido com aprovação manual, só em tags.
+- Gatilhos `pull_request` (nunca `pull_request_target`, assim PRs de fork não recebem segredos), push na `main`, push de tag `v*` e `workflow_dispatch` (manual). Só tag `v*` e o disparo manual rodam o job `assinar`.
+- Nenhum segredo no CI hoje. O job `assinar` usa o `environment` `assinatura`, restrito a tags `v*` (sem aprovação manual: indisponível no plano atual para repo privado).
 - `timeout-minutes` e `concurrency` em todos os jobs.
 
 ## 3. Proteção de branch e revisão
@@ -118,7 +119,7 @@ Plano, ainda sem workflow de release, porque depende da decisão de assinatura:
 | Lint dos workflows (actionlint) | push em `main` e PR | ativo, verde |
 | Build sem assinatura + `SHA256SUMS` + artefato (7 dias) | push em `main` e PR | ativo, verde; falha se nenhum `.shortcut` for gerado |
 | Atualização das actions (Dependabot) | semanal | criado |
-| Assinatura no runner macOS (`shortcuts-signed`) | manual (`workflow_dispatch`) | criado, **[não verificado]** |
+| Assinatura no runner macOS (`shortcuts-signed`) | tag `v*` ou manual (`workflow_dispatch` com ref de tag) | criado, **[não verificado]** |
 | Release com attestation | tag | pendente de decisão |
 | Teste no aparelho (checklist manual no PR) | por PR que muda atalho | template de PR |
 
