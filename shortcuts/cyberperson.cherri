@@ -2,25 +2,31 @@
   CyberPerson: pergunta ao agente pelo gateway HTTPS e mostra a resposta.
   Contrato: docs/contrato-api.md. Não destrutivo: não lê nem altera dados do iPhone.
   URL e token vêm das perguntas de importação; nunca escreva valores reais aqui.
-  Estado: NÃO COMPILADO nem testado no aparelho.
+  Estado: compila no CI (cherri v3.0.0, sem assinatura). NÃO testado no aparelho.
 */
 
 #define name CyberPerson
 #define color yellow
 #define glyph smileyFace
 
+#include 'actions/web'
+
 #question gatewayUrl "URL HTTPS do gateway CyberPerson (ex.: https://gateway.exemplo/v1/perguntar)" ""
 #question gatewayToken "Token do gateway. Depois de preenchido, não compartilhe este atalho." ""
 
-@url = "{gatewayUrl}"
-if @url beginsWith "https://" {} else {
+// No cherri, cada pergunta de importação só pode ser usada uma vez, como argumento
+// direto de uma ação: por isso cada uma passa por text() e o resto usa a constante.
+const url = text(gatewayUrl)
+const token = text(gatewayToken)
+
+if url beginsWith "https://" {} else {
     alert("Configure uma URL HTTPS do gateway (edite o atalho e reimporte).", "CyberPerson")
     stop()
 }
 
 const pergunta = prompt("O que você quer perguntar ao CyberPerson?")
 
-const resposta = jsonRequest("{@url}", "POST", {"pergunta": "{pergunta}", "origem": "ios-shortcut", "versao": "1"}, {"Authorization": "Bearer {gatewayToken}"})
+const resposta = jsonRequest("{url}", "POST", {"pergunta": "{pergunta}", "origem": "ios-shortcut", "versao": "1"}, {"Authorization": "Bearer {token}"})
 
 const dados = getDictionary(resposta)
 const texto = getValue(dados, "resposta")

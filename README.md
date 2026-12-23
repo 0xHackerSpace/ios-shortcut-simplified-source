@@ -53,7 +53,7 @@ Depois de preenchido, o atalho guarda o token no aparelho. **Não compartilhe o 
 
 ## Estado
 
-Nada foi compilado nem testado no iPhone ainda. O atalho, o CI e o contrato são a proposta inicial.
+O atalho `CyberPerson` compila no CI (cherri v3.0.0, sem assinatura) e o artefato `shortcuts-unsigned` traz o `.shortcut` e o `SHA256SUMS`. Ainda **não foi assinado nem testado no iPhone**; o contrato ainda não está implementado no gateway.
 
 ## Licença
 

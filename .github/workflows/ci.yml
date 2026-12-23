@@ -74,9 +74,11 @@ jobs:
       - name: Compilar (sem assinar)
         run: make build CHERRI=./cherri
       - name: Checksums
+        shell: bash # bash -eo pipefail: falha se nenhum .shortcut foi gerado
         run: sha256sum build/*.shortcut | tee build/SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shortcuts-unsigned
           path: build/
+          if-no-files-found: error
           retention-days: 7

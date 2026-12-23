@@ -103,9 +103,9 @@ Plano, ainda sem workflow de release, porque depende da decisão de assinatura:
 
 | Etapa | Gatilho | Estado |
 |---|---|---|
-| Varredura de segredos (gitleaks, histórico inteiro) | push em `main` e PR | criado, não executado |
-| Lint dos workflows (actionlint) | push em `main` e PR | criado, não executado |
-| Build sem assinatura + `SHA256SUMS` + artefato (7 dias) | push em `main` e PR | criado, não executado |
+| Varredura de segredos (gitleaks, histórico inteiro) | push em `main` e PR | ativo, verde |
+| Lint dos workflows (actionlint) | push em `main` e PR | ativo, verde |
+| Build sem assinatura + `SHA256SUMS` + artefato (7 dias) | push em `main` e PR | ativo, verde; falha se nenhum `.shortcut` for gerado |
 | Atualização das actions (Dependabot) | semanal | criado |
 | Assinatura e release com attestation | tag | pendente de decisão |
 | Teste no aparelho (checklist manual no PR) | por PR que muda atalho | template de PR |
@@ -119,5 +119,6 @@ O teste real só acontece no iPhone. Cada PR que muda um atalho registra a vers�
 - [ ] **[decisão]** Modelo de revisão com agentes (seção 3).
 - [ ] **[decisão]** Retenção e logs das perguntas no gateway.
 - [ ] Aplicar proteção de branch, secret scanning e private vulnerability reporting no GitHub.
-- [ ] Compilar `shortcuts/cyberperson.cherri` pela primeira vez e testar no iPhone.
+- [x] Compilar `shortcuts/cyberperson.cherri` pela primeira vez (CI, sem assinatura).
+- [ ] Assinar e testar no iPhone.
 - [ ] Implementar o endpoint do contrato no gateway CyberPerson.
