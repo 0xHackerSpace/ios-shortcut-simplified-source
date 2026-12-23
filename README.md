@@ -56,7 +56,7 @@ Sem o `gh`: no GitHub, abra **Actions > ci >** o último run verde da `main` **>
 shortcuts sign -i cyberperson.shortcut -o CyberPerson.shortcut -m people-who-know-me
 ```
 
-- `-m people-who-know-me` (padrão do cherri) serve para importar nos seus aparelhos e nos dos seus contatos. `-m anyone` gera um atalho que qualquer pessoa importa; use só se precisar.
+- `-m people-who-know-me` (padrão do cherri) serve para importar nos seus aparelhos e nos dos seus contatos. `-m anyone` gera um atalho que qualquer pessoa importa; use só se precisar. (Comportamento dos dois modos segundo a Apple, **não verificado** neste projeto.)
 - Não use `cherri shortcuts/cyberperson.cherri` sem `--skip-sign` para assinar: se o `shortcuts sign` falhar, o cherri **cai para um serviço remoto** e envia o atalho a terceiros.
 - Se o `shortcuts sign` falhar no Mac, pare e registre o erro na issue #3.
 
