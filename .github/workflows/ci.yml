@@ -4,12 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual: roda tudo e mais o job `assinar` (runner macOS, minuto caro).
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Ferramentas baixadas como binário com versão e sha256 fixos.
@@ -80,5 +82,37 @@ jobs:
         with:
           name: shortcuts-unsigned
           path: build/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Assina com `shortcuts sign` no macOS, só sob demanda (workflow_dispatch).
+  # Chama `shortcuts sign` direto: o cherri sem --skip-sign cairia para um serviço remoto se falhar.
+  assinar:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shortcuts-unsigned
+          path: build
+      - name: Conferir checksums do build
+        run: shasum -a 256 -c build/SHA256SUMS
+      - name: Assinar
+        shell: bash
+        run: |
+          mkdir signed
+          for f in build/*.shortcut; do
+            out="signed/$(basename "$f")"
+            shortcuts sign --mode anyone --input "$f" --output "$out"
+            # Atalho assinado é Apple Encrypted Archive (magic AEA1), não plist.
+            [ "$(head -c 4 "$out")" = "AEA1" ] || { echo "::error::$out não parece assinado"; exit 1; }
+          done
+          cd signed && shasum -a 256 ./*.shortcut | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shortcuts-signed
+          path: signed/
           if-no-files-found: error
           retention-days: 7
